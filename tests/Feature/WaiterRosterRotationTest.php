@@ -125,6 +125,33 @@ class WaiterRosterRotationTest extends TestCase
         $this->assertShift($this->amal, '2026-09-14', null, AssignmentStatus::Off);
     }
 
+    public function test_rotasi_sabtu_baru_berlaku_per_desember_2026(): void
+    {
+        $this->artisan('roster:apply-waiters --from=2026-11-28 --to=2027-01-02')->assertSuccessful();
+
+        $middle = Shift::where('code', 'middle')->firstOrFail();
+
+        // [tanggal => pagi, middle, malam, malam]
+        $harapan = [
+            '2026-12-05' => ['amal', 'nur', 'farrel', 'dava'],
+            '2026-12-12' => ['nur', 'farrel', 'dava', 'amal'],
+            '2026-12-19' => ['farrel', 'dava', 'amal', 'nur'],
+            '2026-12-26' => ['dava', 'amal', 'nur', 'farrel'],
+            '2027-01-02' => ['amal', 'nur', 'farrel', 'dava'],
+        ];
+
+        foreach ($harapan as $tanggal => [$pagi, $tengah, $malamA, $malamB]) {
+            $this->assertShift($this->{$pagi}, $tanggal, $this->pagi->id, AssignmentStatus::Scheduled);
+            $this->assertShift($this->{$tengah}, $tanggal, $middle->id, AssignmentStatus::Scheduled);
+            $this->assertShift($this->{$malamA}, $tanggal, $this->malam->id, AssignmentStatus::Scheduled);
+            $this->assertShift($this->{$malamB}, $tanggal, $this->malam->id, AssignmentStatus::Scheduled);
+        }
+
+        // Sabtu sebelum Desember tetap pola lama: Waye pagi, Nur middle.
+        $this->assertShift($this->farrel, '2026-11-28', $this->pagi->id, AssignmentStatus::Scheduled);
+        $this->assertShift($this->nur, '2026-11-28', $middle->id, AssignmentStatus::Scheduled);
+    }
+
     /**
      * Hari Minggu TIDAK punya shift middle — dua orang di shift 1, dua di
      * shift 2. Kelihatan seperti salah ketik dibanding Jumat/Sabtu yang

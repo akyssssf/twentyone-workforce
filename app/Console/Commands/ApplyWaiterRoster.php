@@ -167,6 +167,18 @@ class ApplyWaiterRoster extends Command
             27 => ['farrel' => 'pagi',   'dava' => 'malam',  'nur' => 'malam',  'amal' => 'pagi'],
         ];
 
+        // Rotasi Sabtu dari tim Waiters, berlaku per 1 Desember 2026:
+        // tiap orang bergiliran pagi, malam, malam, middle. Sabtu 5 Desember
+        // adalah minggu 1. Sebelum tanggal itu pola lama di atas tetap berlaku,
+        // supaya menerapkan ulang rentang lampau tidak mengubah riwayat.
+        $sabtu = [
+            ['farrel' => 'malam',  'dava' => 'malam',  'nur' => 'middle', 'amal' => 'pagi'],
+            ['farrel' => 'middle', 'dava' => 'malam',  'nur' => 'pagi',   'amal' => 'malam'],
+            ['farrel' => 'pagi',   'dava' => 'middle', 'nur' => 'malam',  'amal' => 'malam'],
+            ['farrel' => 'malam',  'dava' => 'pagi',   'nur' => 'malam',  'amal' => 'middle'],
+        ];
+        $sabtuPertama = Carbon::parse('2026-12-05')->startOfDay();
+
         $anchor = Carbon::parse('2026-08-17')->startOfDay();
         $assignedCount = 0;
         $dilewati = [];
@@ -175,9 +187,14 @@ class ApplyWaiterRoster extends Command
             $diff = (int) $anchor->diffInDays($date, false);
             $cycleDay = ($diff % 28 + 28) % 28;
             $roster = $rosterService->findOrCreate((int) $date->year, (int) $date->month);
+            $hariIni = $pola[$cycleDay];
+
+            if ($date->isSaturday() && $date->greaterThanOrEqualTo($sabtuPertama)) {
+                $hariIni = $sabtu[intdiv((int) $sabtuPertama->diffInDays($date), 7) % 4];
+            }
 
             foreach ($karyawan as $alias => $emp) {
-                $shiftCode = $pola[$cycleDay][$alias];
+                $shiftCode = $hariIni[$alias];
                 $shiftId = $shiftCode !== null ? $shifts[$shiftCode]->id : null;
 
                 try {
