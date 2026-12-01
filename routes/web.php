@@ -13,8 +13,10 @@ use App\Http\Controllers\Manajer\PayrollController;
 use App\Http\Controllers\Manajer\RequestApprovalController;
 use App\Http\Controllers\Manajer\RosterController;
 use App\Http\Controllers\Manajer\RuleController;
+use App\Http\Controllers\Manajer\TugasShiftRekapController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ScanActivityController;
+use App\Http\Controllers\TugasShiftController;
 use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\EnsureUserIsEmployee;
@@ -60,6 +62,12 @@ Route::middleware(['auth', EnsureUserIsActive::class, EnsurePasswordIsChanged::c
             ? redirect()->route('dashboard')
             : redirect()->route('karyawan.beranda');
     })->name('beranda');
+
+    // Bukti tugas shift. Di luar dua area di bawah karena yang berhak mengisi
+    // ditentukan penunjukan, bukan peran; controller-nya yang menolak.
+    Route::get('tugas-shift', [TugasShiftController::class, 'index'])->name('tugas.isi');
+    Route::post('tugas-shift/{tugas}', [TugasShiftController::class, 'simpan'])->name('tugas.simpan');
+    Route::get('tugas-shift/foto/{foto}', [TugasShiftController::class, 'foto'])->name('tugas.foto');
 
     // ------------------------------------------------------------- MANAJER
 
@@ -119,6 +127,10 @@ Route::middleware(['auth', EnsureUserIsActive::class, EnsurePasswordIsChanged::c
             Route::get('aturan', [RuleController::class, 'index'])->name('aturan.index');
             Route::post('aturan/{ruleSet}/tarif', [RuleController::class, 'updateTiers'])->name('aturan.tier');
             Route::post('setelan', [RuleController::class, 'updateSettings'])->name('setelan.update');
+
+            // Rekap tugas shift
+            Route::get('tugas', [TugasShiftRekapController::class, 'index'])->name('tugas.index');
+            Route::post('tugas/atur', [TugasShiftRekapController::class, 'atur'])->name('tugas.atur');
 
             // Audit
             Route::get('audit', [AuditController::class, 'index'])->name('audit.index');

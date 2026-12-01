@@ -41,6 +41,10 @@ class Settings
         // Bonus (lembur, bonus manual) diserahkan sendiri, di luar gaji —
         // jadi tidak ikut take home pay dan dicetak sebagai slip sendiri.
         'payroll.bonus_terpisah' => true,
+
+        // Bukti tugas shift: karyawan yang mengisi dan tanggal mulai dihitung.
+        'tugas.employee_id' => null,
+        'tugas.mulai' => null,
     ];
 
     public static function get(string $key, mixed $default = null): mixed

@@ -9,6 +9,7 @@ use App\Models\Payslip;
 use App\Models\Request as PengajuanModel;
 use App\Models\Roster;
 use App\Models\RosterAssignment;
+use App\Services\Tugas\TugasShiftService;
 use App\Support\OperationalDate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -33,6 +34,11 @@ class EmployeePortalController extends Controller
 
         return view('karyawan.beranda', [
             'employee' => $employee,
+
+            // Ringkasan tugas shift, hanya untuk yang ditunjuk mengisinya.
+            'tugasShift' => TugasShiftService::bolehMengisi($request->user())
+                ? app(TugasShiftService::class)->ringkasanHariIni($employee->id)
+                : null,
 
             'jadwalHariIni' => RosterAssignment::query()
                 ->with(['shift', 'division'])

@@ -42,16 +42,23 @@
         'menu' => 'M4 6h16M4 12h16M4 18h16',
     ];
 
+    // Menu isi tugas shift hanya untuk orang yang ditunjuk mengisinya.
+    $menuTugas = \App\Services\Tugas\TugasShiftService::bolehMengisi($user)
+        ? ['route' => 'tugas.isi', 'label' => $isManajer ? 'Isi Tugas Shift' : 'Tugas Shift', 'ikon' => 'pengajuan']
+        : null;
+
     // Menu dikelompokkan supaya sidebar tidak jadi satu daftar panjang tanpa
     // hierarki — sepuluh menu berderet sama rata sulit dipindai.
     $grup = $isManajer
         ? [
-            'Operasional' => [
+            'Operasional' => array_values(array_filter([
                 ['route' => 'dashboard', 'label' => 'Hari Ini', 'ikon' => 'hari', 'utama' => true],
                 ['route' => 'manajer.roster.index', 'label' => 'Roster', 'match' => 'manajer.roster.*', 'ikon' => 'roster', 'utama' => true],
                 ['route' => 'manajer.pengajuan.index', 'label' => 'Pengajuan', 'match' => 'manajer.pengajuan.*', 'ikon' => 'pengajuan', 'utama' => true, 'lencana' => $jumlahPendingGlobal ?? null],
                 ['route' => 'manajer.lembur.index', 'label' => 'Lembur', 'match' => 'manajer.lembur.*', 'ikon' => 'lembur'],
-            ],
+                ['route' => 'manajer.tugas.index', 'label' => 'Tugas Shift', 'match' => 'manajer.tugas.*', 'ikon' => 'pengajuan'],
+                $menuTugas,
+            ])),
             'Keuangan' => [
                 ['route' => 'manajer.payroll.index', 'label' => 'Payroll', 'match' => 'manajer.payroll.*', 'ikon' => 'payroll', 'utama' => true],
                 ['route' => 'laporan', 'label' => 'Rekap Absensi', 'ikon' => 'rekap'],
@@ -71,6 +78,7 @@
             // yang menyimpang di tampilan berarti menu nongol lalu 403.
             'Menu' => array_values(array_filter([
                 ['route' => 'karyawan.beranda', 'label' => 'Beranda', 'ikon' => 'hari', 'utama' => true],
+                $menuTugas,
                 ['route' => 'karyawan.jadwal', 'label' => 'Jadwal Saya', 'pendek' => 'Jadwal', 'ikon' => 'roster', 'utama' => true],
                 ['route' => 'karyawan.absensi', 'label' => 'Absensi Saya', 'pendek' => 'Absensi', 'ikon' => 'rekap', 'utama' => true],
                 ['route' => 'karyawan.lembur.index', 'label' => 'Lembur', 'ikon' => 'lembur', 'utama' => true, 'lencana' => $lemburMenunggu ?? null],

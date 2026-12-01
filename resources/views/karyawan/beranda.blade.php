@@ -13,6 +13,20 @@
     </div>
 </div>
 
+@if ($tugasShift)
+    <a href="{{ route('tugas.isi') }}"
+       class="kartu mb-5 flex items-center gap-3 border-indigo-300 bg-indigo-50 px-4 py-3.5 transition hover:bg-indigo-100 sm:px-5">
+        <div class="min-w-0 flex-1">
+            <p class="text-sm font-semibold text-indigo-900">Tugas shift hari ini</p>
+            <p class="text-xs text-indigo-800">
+                {{ $tugasShift['terisi'] }} dari {{ $tugasShift['wajib'] }} tugas wajib terisi
+                @if ($tugasShift['libur']) &middot; jadwal Anda libur @endif
+            </p>
+        </div>
+        <span class="btn btn-kecil bg-indigo-600 text-white">Isi</span>
+    </a>
+@endif
+
 {{-- Menunggu jawaban SAYA. Ditaruh paling atas karena selama belum dijawab,
      pengajuan rekan tertahan dan dia tidak bisa berbuat apa-apa. --}}
 @if ($menungguJawaban->isNotEmpty())

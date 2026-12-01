@@ -85,6 +85,7 @@ class SmokeRouteTest extends TestCase
             "/manajer/karyawan/{$this->employee->id}",
             '/manajer/aturan',
             '/manajer/audit',
+            '/manajer/tugas',
         ];
 
         foreach ($rute as $url) {
