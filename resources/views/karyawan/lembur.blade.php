@@ -132,6 +132,10 @@
                                 <x-status-badge warna="emerald" label="Disahkan" />
                             @elseif ($r->status === 'rejected')
                                 <x-status-badge warna="red" label="Ditolak" />
+                            @elseif ($r->status === 'cancelled')
+                                {{-- Tanpa cabang ini, lembur yang dibatalkan admin tetap tampil
+                                     "Aktif, menunggu pengesahan" karena kodenya pernah diaktifkan. --}}
+                                <x-status-badge warna="slate" label="Dibatalkan" />
                             @elseif ($r->isActivated())
                                 <x-status-badge warna="sky" label="Aktif, menunggu pengesahan" />
                             @else
