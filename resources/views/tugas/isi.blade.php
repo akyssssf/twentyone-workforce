@@ -76,10 +76,30 @@
 
                 @if ($kode === 'opname')
                     <div>
-                        <label class="label mb-1" for="tautan">Tautan Google Spreadsheet (opsional)</label>
-                        <input id="tautan" type="url" name="tautan" class="kolom"
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="label mb-1">Spreadsheet stok</p>
+                                @if ($tautan !== '')
+                                    <a href="{{ $tautan }}" target="_blank" rel="noopener noreferrer"
+                                       class="text-sm font-medium text-indigo-700 underline">Buka spreadsheet</a>
+                                @else
+                                    <p class="text-xs text-slate-500">Belum ada tautan. Isi sekali, seterusnya tersimpan.</p>
+                                @endif
+                            </div>
+                            @if ($tautan !== '')
+                                <button type="button" class="btn-netral btn-kecil" data-ubah="tautan"
+                                        aria-label="Ubah tautan spreadsheet" title="Ubah tautan">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+                                    </svg>
+                                </button>
+                            @endif
+                        </div>
+                        <input id="tautan" type="url" name="tautan" aria-label="Tautan Google Spreadsheet"
+                               class="kolom mt-2 {{ $tautan !== '' && ! $errors->has('tautan') ? 'hidden' : '' }}"
                                placeholder="https://docs.google.com/spreadsheets/…"
-                               value="{{ $lama('tautan', $r ? ($r->data['tautan'] ?? '') : $tautanLalu) }}">
+                               value="{{ $lama('tautan', $tautan) }}">
                     </div>
                     <div>
                         <label class="label mb-1" for="belanja_besok">Daftar belanja besok (satu barang per baris)</label>
@@ -165,6 +185,14 @@
      jaringan seluler dan tidak ditolak batas unggah server. Kalau langkah ini
      gagal, berkas aslinya tetap dikirim. --}}
 <script>
+    document.querySelectorAll('button[data-ubah]').forEach((tombol) => {
+        tombol.addEventListener('click', () => {
+            const kolom = document.getElementById(tombol.dataset.ubah);
+            kolom.classList.toggle('hidden');
+            if (!kolom.classList.contains('hidden')) kolom.focus();
+        });
+    });
+
     document.querySelectorAll('input[data-kecilkan]').forEach((kolom) => {
         kolom.addEventListener('change', async () => {
             const daftar = Array.from(kolom.files);

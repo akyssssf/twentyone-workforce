@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\TaskReport;
 use App\Models\TaskReportPhoto;
+use App\Services\Audit\AuditLogger;
 use App\Services\Tugas\DaftarTugas;
 use App\Services\Tugas\SimpanFoto;
 use App\Services\Tugas\TugasShiftService;
+use App\Support\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
@@ -40,7 +42,7 @@ class TugasShiftController extends Controller
             'isian' => $isian,
             'libur' => $service->libur($id, $tanggal),
             'belanja' => $service->daftarBelanja($id, $tanggal),
-            'tautanLalu' => $service->sebelumnya($id, 'opname', $tanggal)?->data['tautan'] ?? null,
+            'tautan' => Settings::string('tugas.tautan_opname'),
             'omset' => $service->perubahanOmset($id, $isian->get('omset')),
         ]);
     }
@@ -124,12 +126,14 @@ class TugasShiftController extends Controller
             'tindakan.required' => "{$nama}: tindakannya belum diisi.",
         ]);
 
+        // Kolom yang tidak ikut terkirim berarti tautannya tidak disentuh.
+        if ($tugas === 'opname' && $request->has('tautan')) {
+            $this->simpanTautan((string) ($input['tautan'] ?? ''));
+        }
+
         $data = match ($tugas) {
             'belanja' => $this->dataBelanja($service->daftarBelanja($id, $tanggal)['barang'], $input['dibeli'] ?? []),
-            'opname' => [
-                'tautan' => $input['tautan'] ?? null,
-                'belanja' => $this->baris($input['belanja_besok'] ?? ''),
-            ],
+            'opname' => ['belanja' => $this->baris($input['belanja_besok'] ?? '')],
             'omset' => [
                 'omset' => (int) $input['omset'],
                 'sebab' => $input['sebab'],
@@ -148,6 +152,18 @@ class TugasShiftController extends Controller
         $pesan .= $this->tambahFoto($laporan, Arr::wrap($request->file('foto')), $tanggal, $penyimpan);
 
         return redirect()->to(route('tugas.isi').'#tugas-'.$tugas)->with('status', $pesan);
+    }
+
+    protected function simpanTautan(string $baru): void
+    {
+        $lama = Settings::string('tugas.tautan_opname');
+
+        if ($baru === $lama) {
+            return;
+        }
+
+        Settings::put('tugas.tautan_opname', $baru);
+        AuditLogger::record('task.sheet_link_saved', null, ['tautan' => $lama], ['tautan' => $baru]);
     }
 
     /**

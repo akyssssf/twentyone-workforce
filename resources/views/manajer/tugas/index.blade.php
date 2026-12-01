@@ -18,6 +18,10 @@
     <div>
         <h2 class="text-xl font-semibold tracking-tight">Tugas Shift{{ $pengisi ? ': '.$pengisi->name : '' }}</h2>
         <p class="text-sm text-slate-500">{{ $namaBulan }}</p>
+        @if ($tautan !== '')
+            <a href="{{ $tautan }}" target="_blank" rel="noopener noreferrer"
+               class="text-sm font-medium text-indigo-700 underline">Buka spreadsheet stok</a>
+        @endif
     </div>
     <div class="flex items-center gap-2">
         <a href="{{ route('manajer.tugas.index', ['bulan' => $sebelumnya]) }}" class="btn-netral btn-kecil">&larr; Bulan lalu</a>

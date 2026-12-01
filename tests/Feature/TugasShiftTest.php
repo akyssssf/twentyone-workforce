@@ -72,7 +72,6 @@ class TugasShiftTest extends TestCase
     protected function isiSemua(string $tanggal = '2026-11-26'): void
     {
         $this->simpan('belanja', ['foto' => $this->foto(41)], $tanggal);
-        $this->simpan('gramasi', ['foto' => $this->foto(42)], $tanggal);
         $this->simpan('briefing', ['catatan' => 'Poin'], $tanggal);
         $this->simpan('opname', ['foto' => [$this->foto(43)], 'tautan' => 'https://docs.google.com/spreadsheets/d/abc'], $tanggal);
         $this->simpan('evaluasi', ['catatan' => 'Lancar'], $tanggal);
@@ -89,7 +88,7 @@ class TugasShiftTest extends TestCase
 
     public function test_menu_dan_ringkasan_beranda_hanya_untuk_pengisi(): void
     {
-        $this->actingAs($this->pengisi)->get('/karyawan')->assertSee('Tugas shift hari ini')->assertSee('0 dari 6');
+        $this->actingAs($this->pengisi)->get('/karyawan')->assertSee('Tugas shift hari ini')->assertSee('0 dari 5');
         $this->actingAs($this->lain)->get('/karyawan')->assertDontSee('Tugas shift hari ini')->assertDontSee('/tugas-shift');
     }
 
@@ -101,26 +100,26 @@ class TugasShiftTest extends TestCase
         $this->get('/manajer/tugas')->assertOk()->assertSee('Isi Tugas Shift');
     }
 
-    public function test_foto_wajib_untuk_gramasi_dan_disimpan_privat(): void
+    public function test_foto_wajib_untuk_belanja_dan_disimpan_privat(): void
     {
-        $this->simpan('gramasi', [])->assertSessionHasErrors('foto');
+        $this->simpan('belanja', [])->assertSessionHasErrors('foto');
         $this->assertSame(0, TaskReport::count());
 
-        $this->simpan('gramasi', ['foto' => $this->foto()])->assertSessionHasNoErrors();
+        $this->simpan('belanja', ['foto' => $this->foto()])->assertSessionHasNoErrors();
 
         $foto = TaskReportPhoto::sole();
         Storage::disk('local')->assertExists($foto->path);
         $this->assertStringStartsWith('tugas/2026-11/', $foto->path);
 
         // Mengubah catatan sesudahnya tidak meminta foto lagi.
-        $this->simpan('gramasi', ['catatan' => 'sirup'])->assertSessionHasNoErrors();
+        $this->simpan('belanja', ['catatan' => 'sirup'])->assertSessionHasNoErrors();
         $this->assertSame('sirup', TaskReport::sole()->note);
         $this->assertSame(1, TaskReportPhoto::count());
     }
 
     public function test_foto_besar_dikecilkan_di_server(): void
     {
-        $this->simpan('gramasi', ['foto' => UploadedFile::fake()->image('besar.jpg', 3200, 2400)]);
+        $this->simpan('belanja', ['foto' => UploadedFile::fake()->image('besar.jpg', 3200, 2400)]);
 
         [$lebar, $tinggi] = getimagesizefromstring(Storage::disk('local')->get(TaskReportPhoto::sole()->path));
 
@@ -129,7 +128,7 @@ class TugasShiftTest extends TestCase
 
     public function test_foto_hanya_untuk_admin_dan_pemiliknya(): void
     {
-        $this->simpan('gramasi', ['foto' => $this->foto()]);
+        $this->simpan('belanja', ['foto' => $this->foto()]);
         $url = '/tugas-shift/foto/'.TaskReportPhoto::sole()->id;
 
         $this->actingAs($this->pengisi)->get($url)->assertOk();
@@ -173,7 +172,7 @@ class TugasShiftTest extends TestCase
         $this->assertSame(0, TaskReport::count());
 
         $this->simpan('opname', ['foto' => [$this->foto(41), $this->foto(42)]])->assertSessionHasNoErrors();
-        $this->assertNull(TaskReport::sole()->data['tautan']);
+        $this->assertSame('', Settings::string('tugas.tautan_opname'));
         $this->assertSame(2, TaskReportPhoto::count());
 
         // Lembar berikutnya ditambahkan sesudahnya tanpa mengisi ulang apa pun.
@@ -209,10 +208,30 @@ class TugasShiftTest extends TestCase
         $this->assertSame(0, TaskReport::count());
     }
 
+    public function test_tautan_opname_diisi_sekali_lalu_diubah_lewat_pensil(): void
+    {
+        $url = 'https://docs.google.com/spreadsheets/d/abc';
+
+        $this->actingAs($this->pengisi)->get('/tugas-shift')->assertSee('Belum ada tautan')->assertDontSee('Ubah tautan');
+        $this->simpan('opname', ['foto' => [$this->foto()], 'tautan' => $url]);
+
+        // Besoknya langsung tampil, dengan tombol pensil.
+        $this->jam('2026-11-27 22:00');
+        $this->actingAs($this->pengisi)->get('/tugas-shift')->assertSee('Buka spreadsheet')->assertSee('Ubah tautan')->assertSee($url);
+        $this->actingAs($this->admin)->get('/manajer/tugas')->assertSee('Buka spreadsheet stok');
+
+        // Tidak mengirim kolomnya tidak menghapus; mengosongkannya menghapus.
+        $this->simpan('opname', ['foto' => [$this->foto(41)]], '2026-11-27');
+        $this->assertSame($url, Settings::string('tugas.tautan_opname'));
+        $this->simpan('opname', ['tautan' => ''], '2026-11-27')->assertSessionHasNoErrors();
+        $this->assertSame('', Settings::string('tugas.tautan_opname'));
+    }
+
     public function test_tautan_opname_harus_google_docs(): void
     {
         $this->simpan('opname', ['tautan' => 'https://contoh.test/x'])->assertSessionHasErrors('tautan');
         $this->simpan('opname', ['tautan' => 'javascript:alert(1)'])->assertSessionHasErrors('tautan');
+        $this->assertSame('', Settings::string('tugas.tautan_opname'));
     }
 
     public function test_omset_menerima_format_rupiah_dan_menolak_singkatan(): void
@@ -257,12 +276,20 @@ class TugasShiftTest extends TestCase
         ], $status);
     }
 
+    public function test_gramasi_hanya_diisi_kalau_ada_perubahan(): void
+    {
+        $this->simpan('gramasi', [])->assertSessionHasErrors('catatan');
+        $this->simpan('gramasi', ['catatan' => 'Matcha latte: powder 15 gr jadi 18 gr'])->assertSessionHasNoErrors();
+
+        $this->assertSame(0, TaskReportPhoto::count());
+    }
+
     public function test_tugas_opsional_tidak_membuat_hari_kurang(): void
     {
         $this->isiSemua();
 
         $this->assertSame('lengkap', app(TugasShiftService::class)->rekap($this->manajer->id, '2026-11')['hari'][0]['status']);
-        $this->assertNull(TaskReport::where('task_code', 'menu')->first());
+        $this->assertSame(0, TaskReport::whereIn('task_code', ['menu', 'gramasi'])->count());
     }
 
     public function test_hari_libur_menurut_roster_tidak_dihitung_kosong(): void
@@ -290,14 +317,14 @@ class TugasShiftTest extends TestCase
         $salinan = UploadedFile::fake()->createWithContent('lain.jpg', file_get_contents($foto->getRealPath()));
 
         $this->jam('2026-11-25 09:00');
-        $this->simpan('gramasi', ['foto' => $foto], '2026-11-25');
+        $this->simpan('belanja', ['foto' => $foto], '2026-11-25');
         $this->jam('2026-11-26 09:00');
-        $this->simpan('gramasi', ['foto' => $salinan]);
+        $this->simpan('belanja', ['foto' => $salinan]);
 
         $this->actingAs($this->admin)->get('/manajer/tugas')
             ->assertOk()
             ->assertSee('Foto dipakai ulang')
-            ->assertSee('Foto sama dengan Gramasi 25 Nov');
+            ->assertSee('Foto sama dengan Belanja bahan 25 Nov');
     }
 
     public function test_rekap_menampilkan_isian_dan_hanya_untuk_admin(): void

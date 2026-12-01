@@ -26,10 +26,6 @@
                 @endif
 
                 @if ($kode === 'opname')
-                    @if (! empty($r->data['tautan']))
-                        <p><a href="{{ $r->data['tautan'] }}" target="_blank" rel="noopener noreferrer"
-                              class="font-medium text-indigo-700 underline">Buka spreadsheet</a></p>
-                    @endif
                     <p>Belanja besok: {{ ($r->data['belanja'] ?? []) !== [] ? implode(', ', $r->data['belanja']) : 'tidak ada' }}.</p>
                 @endif
 

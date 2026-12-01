@@ -40,6 +40,7 @@ class TugasShiftRekapController extends Controller
             'fotoUlang' => $service->fotoUlang($foto),
             'karyawan' => Employee::query()->where('is_active', true)->orderBy('name')->get(),
             'mulai' => Settings::string('tugas.mulai'),
+            'tautan' => Settings::string('tugas.tautan_opname'),
         ]);
     }
 

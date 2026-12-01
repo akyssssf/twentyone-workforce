@@ -45,6 +45,8 @@ class Settings
         // Bukti tugas shift: karyawan yang mengisi dan tanggal mulai dihitung.
         'tugas.employee_id' => null,
         'tugas.mulai' => null,
+        // Spreadsheet stok: diisi sekali, diubah lewat tombol pensil.
+        'tugas.tautan_opname' => null,
     ];
 
     public static function get(string $key, mixed $default = null): mixed

@@ -20,9 +20,9 @@ class DaftarTugas
             'foto' => 'wajib', 'catatan' => 'opsional', 'label_catatan' => 'Catatan belanja',
         ],
         'gramasi' => [
-            'shift' => 'pagi', 'nama' => 'Gramasi', 'wajib' => true,
-            'petunjuk' => 'Foto timbangan atau hasil persiapan.',
-            'foto' => 'wajib', 'catatan' => 'opsional', 'label_catatan' => 'Catatan gramasi',
+            'shift' => 'pagi', 'nama' => 'Gramasi', 'wajib' => false,
+            'petunjuk' => 'Gramasi sudah baku. Diisi hanya kalau ada perubahan.',
+            'foto' => 'opsional', 'catatan' => 'wajib', 'label_catatan' => 'Menu yang berubah, dari berapa jadi berapa',
         ],
         'briefing' => [
             'shift' => 'pagi', 'nama' => 'Briefing', 'wajib' => true,
