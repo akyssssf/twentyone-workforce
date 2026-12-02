@@ -143,7 +143,6 @@
                 @endif
 
                 @if ($tugas['foto'] !== null)
-                    @php $banyak = $tugas['banyak_foto'] ?? false; @endphp
                     <div>
                         <label class="label mb-1" for="foto-{{ $kode }}">
                             {{ $r && $r->photos->isNotEmpty() ? 'Tambah foto' : 'Foto' }}{{ $tugas['foto'] === 'opsional' ? ' (opsional)' : '' }}
@@ -158,15 +157,12 @@
                                 @endforeach
                             </div>
                         @endif
-                        {{-- Tanpa capture untuk yang banyak foto: dengan capture, ponsel
-                             langsung membuka kamera dan hanya bisa satu foto. --}}
-                        <input id="foto-{{ $kode }}" type="file" name="{{ $banyak ? 'foto[]' : 'foto' }}" accept="image/*"
-                               @if ($banyak) multiple @else capture="environment" @endif
+                        {{-- Tanpa capture: dengan capture, ponsel hanya membuka kamera dan
+                             tidak bisa memilih dari galeri. --}}
+                        <input id="foto-{{ $kode }}" type="file" name="foto[]" accept="image/*" multiple
                                data-kecilkan class="block w-full text-sm"
                                @required($tugas['foto'] === 'wajib' && (! $r || $r->photos->isEmpty()))>
-                        @if ($banyak)
-                            <p class="mt-1 text-xs text-slate-500">Bisa pilih beberapa foto sekaligus, maksimal 6.</p>
-                        @endif
+                        <p class="mt-1 text-xs text-slate-500">Dari kamera atau galeri. Bisa pilih beberapa sekaligus, maksimal 6.</p>
                     </div>
                 @endif
 

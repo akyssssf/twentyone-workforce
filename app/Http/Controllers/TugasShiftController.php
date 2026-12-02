@@ -75,18 +75,12 @@ class TugasShiftController extends Controller
             $aturan['catatan'][0] = 'required';
         }
 
-        $banyak = $definisi['banyak_foto'] ?? false;
-
         if ($definisi['foto'] !== null) {
-            $wajib = $definisi['foto'] === 'wajib' && $punyaFoto === 0 ? 'required' : 'nullable';
-            $berkasFoto = ['file', 'mimes:jpg,jpeg,png,webp', 'max:8192'];
-
-            if ($banyak) {
-                $aturan['foto'] = [$wajib, 'array', 'max:'.self::FOTO_MAKS];
-                $aturan['foto.*'] = $berkasFoto;
-            } else {
-                $aturan['foto'] = [$wajib, ...$berkasFoto];
-            }
+            $aturan['foto'] = [
+                $definisi['foto'] === 'wajib' && $punyaFoto === 0 ? 'required' : 'nullable',
+                'array', 'max:'.self::FOTO_MAKS,
+            ];
+            $aturan['foto.*'] = ['file', 'mimes:jpg,jpeg,png,webp', 'max:8192'];
         }
 
         if ($tugas === 'belanja') {
@@ -112,9 +106,7 @@ class TugasShiftController extends Controller
             'foto.required' => "{$nama}: foto wajib disertakan.",
             'foto.uploaded' => "{$nama}: foto gagal terunggah, kemungkinan terlalu besar. Coba ambil ulang.",
             'foto.mimes' => "{$nama}: berkas harus berupa foto (JPG, PNG, atau WEBP).",
-            'foto.max' => $banyak
-                ? "{$nama}: maksimal ".self::FOTO_MAKS.' foto.'
-                : "{$nama}: foto lebih dari 8 MB.",
+            'foto.max' => "{$nama}: maksimal ".self::FOTO_MAKS.' foto.',
             'foto.*.uploaded' => "{$nama}: ada foto yang gagal terunggah, kemungkinan terlalu besar. Coba ambil ulang.",
             'foto.*.mimes' => "{$nama}: berkas harus berupa foto (JPG, PNG, atau WEBP).",
             'foto.*.max' => "{$nama}: ada foto yang lebih dari 8 MB.",

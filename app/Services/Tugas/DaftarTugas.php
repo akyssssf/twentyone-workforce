@@ -6,8 +6,8 @@ namespace App\Services\Tugas;
  * Daftar tugas shift manajer, disusun dari jawaban manajernya sendiri.
  *
  *  - wajib: ikut menentukan hari itu "Lengkap" atau tidak;
- *  - foto / catatan: 'wajib', 'opsional', atau null (tidak ada isiannya);
- *  - banyak_foto: beberapa foto boleh dipilih dan disimpan sekaligus.
+ *  - foto / catatan: 'wajib', 'opsional', atau null (tidak ada isiannya).
+ *    Foto selalu boleh dipilih beberapa sekaligus, dari kamera atau galeri.
  */
 class DaftarTugas
 {
@@ -37,7 +37,7 @@ class DaftarTugas
         'opname' => [
             'shift' => 'malam', 'nama' => 'Stock opname', 'wajib' => true,
             'petunjuk' => 'Isi lembar opname, lalu foto lembar bar dan kitchen. Pilih semua fotonya sekaligus, lalu Simpan.',
-            'foto' => 'wajib', 'banyak_foto' => true, 'catatan' => 'opsional', 'label_catatan' => 'Catatan opname',
+            'foto' => 'wajib', 'catatan' => 'opsional', 'label_catatan' => 'Catatan opname',
         ],
         'evaluasi' => [
             'shift' => 'malam', 'nama' => 'Evaluasi program', 'wajib' => true,

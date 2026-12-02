@@ -71,7 +71,7 @@ class TugasShiftTest extends TestCase
 
     protected function isiSemua(string $tanggal = '2026-11-26'): void
     {
-        $this->simpan('belanja', ['foto' => $this->foto(41)], $tanggal);
+        $this->simpan('belanja', ['foto' => [$this->foto(41)]], $tanggal);
         $this->simpan('briefing', ['catatan' => 'Poin'], $tanggal);
         $this->simpan('opname', ['foto' => [$this->foto(43)], 'tautan' => 'https://docs.google.com/spreadsheets/d/abc'], $tanggal);
         $this->simpan('evaluasi', ['catatan' => 'Lancar'], $tanggal);
@@ -105,7 +105,7 @@ class TugasShiftTest extends TestCase
         $this->simpan('belanja', [])->assertSessionHasErrors('foto');
         $this->assertSame(0, TaskReport::count());
 
-        $this->simpan('belanja', ['foto' => $this->foto()])->assertSessionHasNoErrors();
+        $this->simpan('belanja', ['foto' => [$this->foto()]])->assertSessionHasNoErrors();
 
         $foto = TaskReportPhoto::sole();
         Storage::disk('local')->assertExists($foto->path);
@@ -117,9 +117,19 @@ class TugasShiftTest extends TestCase
         $this->assertSame(1, TaskReportPhoto::count());
     }
 
+    public function test_foto_bisa_dipilih_dari_galeri_di_semua_tugas(): void
+    {
+        $halaman = $this->actingAs($this->pengisi)->get('/tugas-shift')->assertOk()->getContent();
+
+        // Tanpa capture, ponsel menawarkan galeri selain kamera.
+        $this->assertStringNotContainsString('capture=', $halaman);
+        $this->assertSame(6, substr_count($halaman, 'name="foto[]"'));
+        $this->assertSame(6, substr_count($halaman, ' multiple'));
+    }
+
     public function test_foto_besar_dikecilkan_di_server(): void
     {
-        $this->simpan('belanja', ['foto' => UploadedFile::fake()->image('besar.jpg', 3200, 2400)]);
+        $this->simpan('belanja', ['foto' => [UploadedFile::fake()->image('besar.jpg', 3200, 2400)]]);
 
         [$lebar, $tinggi] = getimagesizefromstring(Storage::disk('local')->get(TaskReportPhoto::sole()->path));
 
@@ -128,7 +138,7 @@ class TugasShiftTest extends TestCase
 
     public function test_foto_hanya_untuk_admin_dan_pemiliknya(): void
     {
-        $this->simpan('belanja', ['foto' => $this->foto()]);
+        $this->simpan('belanja', ['foto' => [$this->foto()]]);
         $url = '/tugas-shift/foto/'.TaskReportPhoto::sole()->id;
 
         $this->actingAs($this->pengisi)->get($url)->assertOk();
@@ -159,7 +169,7 @@ class TugasShiftTest extends TestCase
         $this->jam('2026-11-27 08:30');
         $this->actingAs($this->pengisi)->get('/tugas-shift')->assertSee('Susu 2 karton')->assertSee('Es batu');
 
-        $this->simpan('belanja', ['dibeli' => ['Susu 2 karton', 'Karangan'], 'foto' => $this->foto()], '2026-11-27');
+        $this->simpan('belanja', ['dibeli' => ['Susu 2 karton', 'Karangan'], 'foto' => [$this->foto()]], '2026-11-27');
 
         $data = TaskReport::where('task_code', 'belanja')->sole()->data;
         $this->assertSame(['Susu 2 karton', 'Es batu', 'Cup 16oz'], $data['daftar']);
@@ -317,9 +327,9 @@ class TugasShiftTest extends TestCase
         $salinan = UploadedFile::fake()->createWithContent('lain.jpg', file_get_contents($foto->getRealPath()));
 
         $this->jam('2026-11-25 09:00');
-        $this->simpan('belanja', ['foto' => $foto], '2026-11-25');
+        $this->simpan('belanja', ['foto' => [$foto]], '2026-11-25');
         $this->jam('2026-11-26 09:00');
-        $this->simpan('belanja', ['foto' => $salinan]);
+        $this->simpan('belanja', ['foto' => [$salinan]]);
 
         $this->actingAs($this->admin)->get('/manajer/tugas')
             ->assertOk()
